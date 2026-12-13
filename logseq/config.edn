@@ -1,0 +1,29 @@
+;; Minimal config for the 2027 journal starter graph.
+;; Logseq fills in its own defaults for every key that isn't here.
+{:meta/version 1
+ :preferred-format :markdown
+ :preferred-workflow :todo
+
+ ;; New journal pages get the "Daily" template automatically.
+ :default-templates {:journals "Daily"}
+
+ ;; ISO dates read the same in Logseq, Obsidian and any text editor.
+ :journal/page-title-format "yyyy-MM-dd"
+ :journal/file-name-format "yyyy_MM_dd"
+
+ :hidden []
+ :feature/enable-journals? true
+ :default-queries
+ {:journals
+  [{:title "Open tasks from the last 14 days"
+    :query [:find (pull ?b [*])
+            :in $ ?start ?today
+            :where
+            [?b :block/marker ?m]
+            [(contains? #{"TODO" "DOING" "LATER" "NOW"} ?m)]
+            [?b :block/page ?p]
+            [?p :block/journal-day ?d]
+            [(>= ?d ?start)]
+            [(<= ?d ?today)]]
+    :inputs [:-14d :today]
+    :collapsed? true}]}}
